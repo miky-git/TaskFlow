@@ -1,22 +1,20 @@
-## Estados de carga y error en TaskFlow — Sesión 8
+## Operaciones CRUD de tareas — Sesión 10
+En esta sesión incorporé las operaciones POST, PATCH y DELETE a TaskFlow para practicar la creación, edición y eliminación de tareas utilizando una API REST.
 
-En esta sesión mejoré la forma en que TaskFlow muestra las tareas obtenidas de la API REST. Ahora la aplicación permite identificar cuándo está cargando información, cuándo recibe tareas, cuándo la respuesta está vacía y cuándo ocurre un error de conexión.
+### Operaciones implementadas
+- POST /todos: permite enviar una nueva tarea con su título, estado inicial y usuario.
+- PATCH /todos/:id: permite modificar el título de una tarea existente.
+- DELETE /todos/:id: permite solicitar la eliminación de una tarea.
 
-### Pruebas realizadas
+### Funcionamiento
+La creación de tareas utiliza el formulario desarrollado en la sesión 9. Al guardar los datos válidos, TaskFlow envía la petición POST y agrega la nueva tarea al listado cuando recibe una respuesta correcta.
+Para editar, se abre un diálogo donde puedo modificar el título. La aplicación envía una petición PATCH y actualiza la información cuando la operación finaliza correctamente.
+Para eliminar, aparece un diálogo de confirmación con las opciones Cancelar y Eliminar. Si confirmo y la petición DELETE termina correctamente, la tarea desaparece del listado.
+La aplicación utiliza mensajes SnackBar para comunicar los resultados de las operaciones y evitar mostrar confirmaciones de éxito cuando ocurre un error.
 
-1. Estado de carga
-Al iniciar TaskFlow o actualizar las tareas, aparece un indicador circular mientras se espera la respuesta de la API.
-2. Estado con datos
-Con `userId = 2` y conexión a internet, la aplicación muestra las tareas obtenidas de JSONPlaceholder. También permite abrir sus detalles y consultar el estado de cada actividad.
-3. Estado vacío
-Cambié temporalmente el identificador a `userId = 9999`. Como la API no devolvió tareas, apareció el mensaje «Todavía no hay tareas para mostrar» junto con el botón «Actualizar».
-4. Estado de error
-Desconecté temporalmente internet y presioné «Actualizar». La aplicación mostró «No se pudieron cargar las tareas» y habilitó el botón «Reintentar».
-5. Recuperación mediante Reintentar
-Restablecí la conexión a internet y presioné «Reintentar» sin cerrar TaskFlow. La aplicación volvió a consultar la API y mostró nuevamente las tareas.
+### Limitación de la API
+JSONPlaceholder es una API de práctica que simula las operaciones de escritura. Aunque responde a las peticiones POST, PATCH y DELETE, no guarda los cambios permanentemente.
+Por esta razón, al volver a consultar las tareas desde el servidor, pueden reaparecer los datos originales. Las modificaciones se mantienen solamente en el estado local de la aplicación durante la ejecución.
 
 ### Resultado
-
-Comprobé que TaskFlow diferencia una respuesta vacía de un error de conexión. Además, las pantallas de listado y detalle continúan funcionando mediante la arquitectura MVVM y Provider.
-
-Al finalizar las pruebas, restauré `userId = 2` para mantener la consulta remota configurada en la sesión anterior.
+TaskFlow permite practicar las operaciones de creación, consulta, edición y eliminación mediante su arquitectura MVVM, utilizando Service, Repository, ViewModel y Provider.

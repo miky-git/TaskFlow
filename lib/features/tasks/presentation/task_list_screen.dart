@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -36,10 +37,29 @@ class TaskListScreen extends StatelessWidget {
 
   Future<void> _openForm(BuildContext context) async {
     final draft = await context.push<TaskDraft>('/new');
+
     if (draft != null && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Borrador guardado: ${draft.title}')),
-      );
+      try {
+        await context.read<TasksViewModel>().createTask(
+          draft.title,
+          draft.description,
+          draft.priority,
+        );
+
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Tarea creada')),
+          );
+        }
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('No se pudo crear la tarea'),
+            ),
+          );
+        }
+      }
     }
   }
 
@@ -47,6 +67,7 @@ class TaskListScreen extends StatelessWidget {
     if (viewModel.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+
     if (viewModel.errorMessage != null) {
       return Center(
         child: Column(
@@ -62,6 +83,7 @@ class TaskListScreen extends StatelessWidget {
         ),
       );
     }
+
     if (viewModel.isEmpty) {
       return Center(
         child: Column(
@@ -86,6 +108,7 @@ class TaskListScreen extends StatelessWidget {
         itemCount: viewModel.tasks.length,
         itemBuilder: (context, index) {
           final task = viewModel.tasks[index];
+
           return Card(
             child: ListTile(
               leading: Icon(
