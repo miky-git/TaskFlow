@@ -12,8 +12,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+
   String _priority = 'Media';
   final List<String> _priorities = ['Baja', 'Media', 'Alta'];
+
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -23,14 +26,21 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   }
 
   void _save() {
-    if (_formKey.currentState!.validate()) {
-      final draft = TaskDraft(
-        title: _titleController.text.trim(),
-        description: _descriptionController.text.trim(),
-        priority: _priority,
-      );
-      context.pop(draft);
-    }
+    if (_isSubmitting) return;
+
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    final draft = TaskDraft(
+      title: _titleController.text.trim(),
+      description: _descriptionController.text.trim(),
+      priority: _priority,
+    );
+
+    context.pop(draft);
   }
 
   @override
@@ -40,7 +50,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         title: const Text('Nueva tarea'),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: () => context.pop(),
+          onPressed: _isSubmitting ? null : () => context.pop(),
         ),
       ),
       body: SafeArea(
@@ -53,6 +63,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               children: [
                 TextFormField(
                   controller: _titleController,
+                  enabled: !_isSubmitting,
                   decoration: const InputDecoration(
                     labelText: 'Título *',
                     border: OutlineInputBorder(),
@@ -68,8 +79,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   },
                 ),
                 const SizedBox(height: 16),
+
                 TextFormField(
                   controller: _descriptionController,
+                  enabled: !_isSubmitting,
                   decoration: const InputDecoration(
                     labelText: 'Descripción',
                     border: OutlineInputBorder(),
@@ -78,6 +91,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   maxLines: 3,
                 ),
                 const SizedBox(height: 16),
+
                 DropdownButtonFormField<String>(
                   initialValue: _priority,
                   decoration: const InputDecoration(
@@ -87,23 +101,31 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   items: _priorities
                       .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                       .toList(),
-                  onChanged: (value) => setState(() => _priority = value!),
+                  onChanged: _isSubmitting
+                      ? null
+                      : (value) {
+                          if (value != null) {
+                            setState(() => _priority = value);
+                          }
+                        },
                   validator: (value) =>
                       value == null ? 'Seleccione una prioridad' : null,
                 ),
                 const SizedBox(height: 24),
+
                 Row(
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => context.pop(),
+                        onPressed: _isSubmitting ? null : () => context.pop(),
                         child: const Text('Cancelar'),
                       ),
                     ),
                     const SizedBox(width: 16),
+
                     Expanded(
                       child: FilledButton(
-                        onPressed: _save,
+                        onPressed: _isSubmitting ? null : _save,
                         child: const Text('Guardar'),
                       ),
                     ),

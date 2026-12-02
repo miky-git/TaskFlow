@@ -17,6 +17,7 @@ class TaskApiService {
 
   final Dio _dio;
 
+  // GET: Obtener las tareas del usuario.
   Future<List<Task>> getTasks() async {
     final response = await _dio.get<List<dynamic>>(
       '/todos',
@@ -26,6 +27,7 @@ class TaskApiService {
     debugPrint('GET /todos?userId=$userId → HTTP ${response.statusCode}');
 
     final rows = response.data;
+
     if (rows == null) {
       throw const FormatException('La respuesta no contiene una lista.');
     }
@@ -36,6 +38,7 @@ class TaskApiService {
     }).toList();
   }
 
+  // POST: Crear una nueva tarea.
   Future<Task> createTask(String title) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/todos',
@@ -43,10 +46,15 @@ class TaskApiService {
     );
 
     final json = response.data;
-    if (json == null) throw const FormatException('Respuesta vacía.');
+
+    if (json == null) {
+      throw const FormatException('Respuesta vacía.');
+    }
+
     return Task.fromJson(json);
   }
 
+  // PATCH: Actualizar una tarea existente.
   Future<void> updateTask(Task task) async {
     await _dio.patch(
       '/todos/${task.id}',
@@ -54,6 +62,7 @@ class TaskApiService {
     );
   }
 
+  // DELETE: Eliminar una tarea existente.
   Future<void> deleteTask(int id) async {
     await _dio.delete('/todos/$id');
   }
